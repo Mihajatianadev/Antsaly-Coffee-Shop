@@ -29,7 +29,7 @@ function redirectTo($path)
 }
 
 Flight::route('GET /', function () {
-  redirectTo('/register');
+  redirectTo('/accueil');
 });
 Flight::route('GET /register', ['AuthController', 'showRegister']);
 Flight::route('POST /register', ['AuthController', 'postRegister']);
