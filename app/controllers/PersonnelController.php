@@ -14,19 +14,8 @@ class PersonnelController {
   }
 
   private static function authorizeAdmin() {
-    if (empty($_SESSION['personnel_id'])) {
-      self::json(['error' => 'Authentification requise.'], 401);
-      return null;
-    }
-
-    $model = self::model();
-    $current = $model->find((int)$_SESSION['personnel_id']);
-    if (!$current || $current['role'] !== 'admin' || $current['statut'] !== 'actif') {
-      self::json(['error' => 'Accès réservé à un administrateur actif.'], 403);
-      return null;
-    }
-
-    return $model;
+    $personnel = AuthorizationService::requireApiRole(['admin']);
+    return $personnel ? self::model() : null;
   }
 
   private static function csrfIsValid(array $input) {

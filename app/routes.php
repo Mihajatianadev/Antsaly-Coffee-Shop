@@ -3,6 +3,8 @@ require_once __DIR__ . '/controllers/AuthController.php';
 require_once __DIR__ . '/controllers/PersonnelController.php';
 require_once __DIR__ . '/controllers/CatalogueController.php';
 require_once __DIR__ . '/controllers/ProduitController.php';
+require_once __DIR__ . '/services/AuthorizationService.php';
+require_once __DIR__ . '/controllers/BackOfficeController.php';
 require_once __DIR__ . '/models/PersonnelModel.php';
 require_once __DIR__ . '/models/CategorieModel.php';
 require_once __DIR__ . '/models/SousCategorieModel.php';
@@ -34,6 +36,17 @@ Flight::route('POST /register', ['AuthController', 'postRegister']);
 Flight::route('GET /login', ['AuthController', 'showLogin']);
 Flight::route('POST /login', ['AuthController', 'postLogin']);
 Flight::route('POST /logout', ['AuthController', 'logout']);
+
+Flight::route('GET /admin', function () {
+  redirectTo('/dashboard');
+});
+Flight::route('GET /dashboard', ['BackOfficeController', 'dashboard']);
+Flight::route('GET /reservations', ['BackOfficeController', 'reservations']);
+Flight::route('GET /commandes', ['BackOfficeController', 'commandes']);
+Flight::route('GET /stock', ['BackOfficeController', 'stock']);
+Flight::route('GET /inventaire', ['BackOfficeController', 'stock']);
+Flight::route('GET /paie', ['BackOfficeController', 'paie']);
+Flight::route('GET /gestion-paie', ['BackOfficeController', 'paie']);
 
 Flight::route('GET /api/personnel', ['PersonnelController', 'index']);
 Flight::route('GET /api/personnel/@id', ['PersonnelController', 'show']);

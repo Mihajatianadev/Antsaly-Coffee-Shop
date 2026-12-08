@@ -5,20 +5,12 @@ class CatalogueController {
     Flight::json($payload);
   }
 
-  private static function authorizeAdmin() {
-    if (empty($_SESSION['personnel_id'])) {
-      self::json(['error' => 'Authentification requise.'], 401);
-      return false;
-    }
+  private static function authorizeResource($resource) {
+    $allowedRoles = $resource === 'produit'
+      ? ['admin', 'inventoriste']
+      : ['admin'];
 
-    $personnel = new PersonnelModel(Flight::db());
-    $current = $personnel->find((int)$_SESSION['personnel_id']);
-    if (!$current || $current['role'] !== 'admin' || $current['statut'] !== 'actif') {
-      self::json(['error' => 'Accès réservé à un administrateur actif.'], 403);
-      return false;
-    }
-
-    return true;
+    return AuthorizationService::requireApiRole($allowedRoles) !== null;
   }
 
   private static function input() {
@@ -159,7 +151,7 @@ class CatalogueController {
   }
 
   public static function index($resource) {
-    if (!self::authorizeAdmin()) {
+    if (!self::authorizeResource($resource)) {
       return;
     }
     $model = self::model($resource);
@@ -172,7 +164,7 @@ class CatalogueController {
   }
 
   public static function show($resource, $id) {
-    if (!self::authorizeAdmin()) {
+    if (!self::authorizeResource($resource)) {
       return;
     }
     $model = self::model($resource);
@@ -191,7 +183,7 @@ class CatalogueController {
   }
 
   public static function create($resource) {
-    if (!self::authorizeAdmin()) {
+    if (!self::authorizeResource($resource)) {
       return;
     }
     $model = self::model($resource);
@@ -215,7 +207,7 @@ class CatalogueController {
   }
 
   public static function update($resource, $id) {
-    if (!self::authorizeAdmin()) {
+    if (!self::authorizeResource($resource)) {
       return;
     }
     $model = self::model($resource);
@@ -246,7 +238,7 @@ class CatalogueController {
   }
 
   public static function delete($resource, $id) {
-    if (!self::authorizeAdmin()) {
+    if (!self::authorizeResource($resource)) {
       return;
     }
     $model = self::model($resource);

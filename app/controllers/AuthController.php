@@ -136,9 +136,10 @@ class AuthController
 
     session_regenerate_id(true);
     $_SESSION['personnel_id'] = (int)$personnel['id'];
+    $_SESSION['role'] = (string)$personnel['role'];
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 
-    redirectTo('/accueil');
+    redirectTo(AuthorizationService::firstPageForRole((string)$personnel['role']));
   }
 
   public static function logout()

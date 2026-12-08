@@ -32,32 +32,58 @@ try {
         throw new RuntimeException('Unable to find the required seed role or status.');
     }
 
-    $email = 'admin@example.test';
-    $check = $pdo->prepare('SELECT 1 FROM personnel WHERE email = ?');
-    $check->execute([$email]);
+    $demoAccounts = [
+        ['prenom' => 'Admin', 'email' => 'admin@example.test', 'role' => 'admin'],
+        ['prenom' => 'Inventoriste', 'email' => 'inventoriste@example.test', 'role' => 'inventoriste'],
+        ['prenom' => 'Serveur', 'email' => 'serveur@example.test', 'role' => 'serveur'],
+    ];
 
-    if (!$check->fetchColumn()) {
-        $insert = $pdo->prepare(
-            'INSERT INTO personnel (prenom, email, mot_de_passe, statut_id, role_id)
-             VALUES (?, ?, ?, ?, ?)'
-        );
-        $insert->execute([
-            'Admin',
-            $email,
-            password_hash('123', PASSWORD_DEFAULT),
-            $statusId,
-            $roleId,
-        ]);
-        $created = true;
-    } else {
-        $created = false;
+    $created = 0;
+    $insert = $pdo->prepare(
+        'INSERT INTO personnel (prenom, email, mot_de_passe, statut_id, role_id)
+         VALUES (?, ?, ?, ?, ?)'
+    );
+    $check = $pdo->prepare('SELECT 1 FROM personnel WHERE email = ?');
+    $updateDemo = $pdo->prepare(
+        'UPDATE personnel SET prenom = ?, mot_de_passe = ?, statut_id = ?, role_id = ?
+         WHERE email = ?'
+    );
+
+    foreach ($demoAccounts as $account) {
+        $findRole = $pdo->prepare('SELECT id FROM role WHERE nom = ?');
+        $findRole->execute([$account['role']]);
+        $accountRoleId = $findRole->fetchColumn();
+
+        if ($accountRoleId === false) {
+            throw new RuntimeException('Unable to find role: ' . $account['role']);
+        }
+
+        $check->execute([$account['email']]);
+        if (!$check->fetchColumn()) {
+            $insert->execute([
+                $account['prenom'],
+                $account['email'],
+                password_hash('123', PASSWORD_DEFAULT),
+                $statusId,
+                (int)$accountRoleId,
+            ]);
+            $created++;
+        } else {
+            $updateDemo->execute([
+                $account['prenom'],
+                password_hash('123', PASSWORD_DEFAULT),
+                $statusId,
+                (int)$accountRoleId,
+                $account['email'],
+            ]);
+        }
     }
 
     $pdo->commit();
 
-    echo $created
-        ? "Seed administrator created: {$email} (password: 123)" . PHP_EOL
-        : "Seed administrator already exists: {$email}" . PHP_EOL;
+    echo $created > 0
+        ? "{$created} demonstration account(s) created (password: 123)" . PHP_EOL
+        : "Demonstration accounts already exist." . PHP_EOL;
 } catch (Throwable $e) {
     if (isset($pdo) && $pdo->inTransaction()) {
         $pdo->rollBack();

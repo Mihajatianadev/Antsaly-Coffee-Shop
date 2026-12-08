@@ -29,8 +29,9 @@ php database/seed.php
 
 La migration est enregistrée dans `schema_migrations` et peut être relancée sans
 réappliquer les migrations déjà exécutées. Le seed est également idempotent.
-La connexion de démonstration est `admin@example.test` avec le mot de passe
-`ChangeMe123!` ; changez ce mot de passe pour tout usage autre que local.
+Les comptes de démonstration sont `admin@example.test`, 
+`inventoriste@example.test` et `serveur@example.test`, tous avec le mot de passe
+`123` uniquement en développement local.
 Les inscriptions publiques reçoivent le rôle `serveur` et le statut `actif`.
 
 Ouvrir la base depuis la racine du projet :
@@ -44,6 +45,13 @@ pour quitter.
 ## Inscription, connexion et gestion du personnel
 - `GET /register`, `POST /register` : inscription par email.
 - `GET /login`, `POST /login`, `POST /logout` : connexion et déconnexion.
+- Après connexion, chaque rôle est redirigé vers sa page autorisée :
+  `admin -> /dashboard`, `inventoriste -> /stock`, `serveur -> /paie`.
+- `GET /dashboard`, `/reservations` et `/commandes` : réservés aux administrateurs.
+- `GET /stock` : administrateurs et inventoristes.
+- `GET /paie` : administrateurs et serveurs.
+- Les autorisations sont vérifiées côté serveur sur chaque route. Les liens du menu
+  sont également filtrés selon le rôle connecté.
 - `GET /api/personnel` et `GET /api/personnel/@id` : lecture réservée aux admins.
 - `POST /api/personnel`, `PUT /api/personnel/@id`, `DELETE /api/personnel/@id` :
   création, modification et suppression réservées aux admins. Les requêtes
