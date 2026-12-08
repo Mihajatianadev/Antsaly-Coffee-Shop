@@ -126,14 +126,7 @@ class AuthController {
     $_SESSION['personnel_id'] = (int)$personnel['id'];
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 
-    Flight::render('auth/login', [
-      'baseUrl' => APP_BASE_URL,
-      'csrfToken' => self::csrfToken(),
-      'email' => $personnel['email'],
-      'error' => '',
-      'success' => 'Connexion réussie.',
-      'loggedIn' => true,
-    ]);
+    Flight::redirect(APP_BASE_URL . '/accueil');
   }
 
   public static function logout() {

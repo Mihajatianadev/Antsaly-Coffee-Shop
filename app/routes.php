@@ -2,6 +2,7 @@
 require_once __DIR__ . '/controllers/AuthController.php';
 require_once __DIR__ . '/controllers/PersonnelController.php';
 require_once __DIR__ . '/controllers/CatalogueController.php';
+require_once __DIR__ . '/controllers/ProduitController.php';
 require_once __DIR__ . '/models/PersonnelModel.php';
 require_once __DIR__ . '/models/CategorieModel.php';
 require_once __DIR__ . '/models/SousCategorieModel.php';
@@ -25,8 +26,11 @@ Flight::route('POST /api/personnel', ['PersonnelController', 'create']);
 Flight::route('PUT /api/personnel/@id', ['PersonnelController', 'update']);
 Flight::route('DELETE /api/personnel/@id', ['PersonnelController', 'delete']);
 
-Flight::route('GET /api/catalogue/@resource', ['CatalogueController', 'index']);
-Flight::route('GET /api/catalogue/@resource/@id', ['CatalogueController', 'show']);
-Flight::route('POST /api/catalogue/@resource', ['CatalogueController', 'create']);
-Flight::route('PUT /api/catalogue/@resource/@id', ['CatalogueController', 'update']);
-Flight::route('DELETE /api/catalogue/@resource/@id', ['CatalogueController', 'delete']);
+// Flight::route('GET /api/catalogue/@resource', ['CatalogueController', 'index']);
+// Flight::route('GET /api/catalogue/@resource/@id', ['CatalogueController', 'show']);
+// Flight::route('POST /api/catalogue/@resource', ['CatalogueController', 'create']);
+// Flight::route('PUT /api/catalogue/@resource/@id', ['CatalogueController', 'update']);
+// Flight::route('DELETE /api/catalogue/@resource/@id', ['CatalogueController', 'delete']);
+
+Flight::route('GET /accueil', ['ProduitController', 'accueil']);
+Flight::route('GET /produit/@id', ['ProduitController', 'detailProduit']);

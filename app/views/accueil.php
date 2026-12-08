@@ -11,10 +11,9 @@
             <li>Aucun produit disponible</li>
         <?php } else { ?>
             <?php foreach ($produits as $produit) { ?>
-                <li><?= $produit->nom() ?></li>
+                <a href="/produit/<?= $produit['id'] ?>"><li><?= $produit['nom'] ?></li></a>
             <?php } ?>
         <?php } ?>
-
     </ul>
 </body>
 </html>
