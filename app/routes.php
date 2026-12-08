@@ -1,0 +1,21 @@
+<?php
+require_once __DIR__ . '/controllers/AuthController.php';
+require_once __DIR__ . '/controllers/PersonnelController.php';
+require_once __DIR__ . '/models/PersonnelModel.php';
+require_once __DIR__ . '/services/PersonnelService.php';
+require_once __DIR__ . '/services/Validator.php';
+
+Flight::route('GET /', function () {
+  Flight::redirect(APP_BASE_URL . '/register');
+});
+Flight::route('GET /register', ['AuthController', 'showRegister']);
+Flight::route('POST /register', ['AuthController', 'postRegister']);
+Flight::route('GET /login', ['AuthController', 'showLogin']);
+Flight::route('POST /login', ['AuthController', 'postLogin']);
+Flight::route('POST /logout', ['AuthController', 'logout']);
+
+Flight::route('GET /api/personnel', ['PersonnelController', 'index']);
+Flight::route('GET /api/personnel/@id', ['PersonnelController', 'show']);
+Flight::route('POST /api/personnel', ['PersonnelController', 'create']);
+Flight::route('PUT /api/personnel/@id', ['PersonnelController', 'update']);
+Flight::route('DELETE /api/personnel/@id', ['PersonnelController', 'delete']);
