@@ -44,7 +44,7 @@ try {
         $insert->execute([
             'Admin',
             $email,
-            password_hash('ChangeMe123!', PASSWORD_DEFAULT),
+            password_hash('123', PASSWORD_DEFAULT),
             $statusId,
             $roleId,
         ]);
