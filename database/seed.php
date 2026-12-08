@@ -56,7 +56,7 @@ try {
     $pdo->commit();
 
     echo $created
-        ? "Seed administrator created: {$email} (password: ChangeMe123!)" . PHP_EOL
+        ? "Seed administrator created: {$email} (password: 123)" . PHP_EOL
         : "Seed administrator already exists: {$email}" . PHP_EOL;
 } catch (Throwable $e) {
     if (isset($pdo) && $pdo->inTransaction()) {

@@ -49,7 +49,6 @@ CREATE TABLE produit (
     prix          INTEGER NOT NULL CHECK (prix >= 0),        -- en Ariary
     image         TEXT,
     stock_actuel  INTEGER NOT NULL DEFAULT 0 CHECK (stock_actuel >= 0),
-    actif         INTEGER NOT NULL DEFAULT 1 CHECK (actif IN (0,1)),
     date_creation TEXT NOT NULL DEFAULT (datetime('now','localtime'))
 );
 CREATE INDEX idx_produit_nom ON produit(nom);
