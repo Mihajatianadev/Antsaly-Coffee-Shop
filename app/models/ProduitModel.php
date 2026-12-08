@@ -33,7 +33,9 @@ class ProduitModel {
 
             LEFT JOIN produit_categorie pc ON pc.produit_id = p.id
             LEFT JOIN categorie c ON c.id = pc.categorie_id
-            LEFT JOIN sous_categorie sc ON sc.id = pc.sous_categorie_id';
+            LEFT JOIN sous_categorie sc ON sc.id = pc.sous_categorie_id
+            
+            WHERE 1=1';
 
     if ($categorie_id !== null) {
         $sql .= ' AND c.id = :categorie_id';
@@ -43,7 +45,7 @@ class ProduitModel {
         $sql .= ' AND sc.id = :sous_categorie_id';
     }
 
-    $sql .= 'ORDER BY p.id DESC
+    $sql .= ' ORDER BY p.id DESC
             LIMIT :limit OFFSET :offset';
     
     $stmt = $this->pdo->prepare($sql);

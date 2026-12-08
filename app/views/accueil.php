@@ -9,7 +9,7 @@
 
 <body>
     <form action="" method="get">
-        <input type="search" name="produit" id="">
+        <input type="search" name="produit" id="" placeholder="Rechercher un produit">
         <select name="categorie" id="">
             <?php foreach ($categories as $categorie) { ?>
                 <option value="<?= $categorie['id'] ?>"><?= $categorie['nom'] ?></option>

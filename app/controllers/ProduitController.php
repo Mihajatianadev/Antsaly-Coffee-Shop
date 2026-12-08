@@ -14,10 +14,18 @@ class ProduitController {
 
     $totalPages = ceil($total / $limit);
 
+    $categorieModel = new CategorieModel(Flight::db());
+    $categories = $categorieModel->all();
+
+    $sousCategorieModel = new SousCategorieModel(Flight::db());
+    $sous_categories = $sousCategorieModel->all();
+    
     Flight::render('accueil', [
         'baseUrl' => APP_BASE_URL,
         'produits' => $produits,
-        'totalPages' => $totalPages
+        'totalPages' => $totalPages,
+        'categories' => $categories,
+        'sous_categories' => $sous_categories
     ]);
   }
 
