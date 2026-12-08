@@ -11,8 +11,23 @@ require_once __DIR__ . '/models/ProduitCategorieModel.php';
 require_once __DIR__ . '/services/PersonnelService.php';
 require_once __DIR__ . '/services/Validator.php';
 
+// Construit une URL absolue sur le même hôte et le même port que la requête
+function appUrl($path)
+{
+  $host = $_SERVER['HTTP_HOST'] ?? 'localhost:8000';
+  $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+  return $scheme . '://' . $host . APP_BASE_URL . $path;
+}
+
+// Redirection directe par en-tête HTTP, sans échappement des slashes
+function redirectTo($path)
+{
+  header('Location: ' . appUrl($path), true, 303);
+  exit;
+}
+
 Flight::route('GET /', function () {
-  Flight::redirect(APP_BASE_URL . '/register');
+  redirectTo('/register');
 });
 Flight::route('GET /register', ['AuthController', 'showRegister']);
 Flight::route('POST /register', ['AuthController', 'postRegister']);

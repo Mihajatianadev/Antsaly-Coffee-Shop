@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Accueil</title>
 </head>
+
 <body>
     <form action="" method="get">
         <input type="search" name="produit" id="">
@@ -24,7 +26,9 @@
             <li>Aucun produit disponible</li>
         <?php } else { ?>
             <?php foreach ($produits as $produit) { ?>
-                <a href="/produit/<?= $produit['id'] ?>"><li><?= $produit['nom'] ?></li></a>
+                <a href="<?= htmlspecialchars($baseUrl) ?>/produit/<?= (int)$produit['id'] ?>">
+                    <li><?= htmlspecialchars($produit['nom']) ?></li>
+                </a>
             <?php } ?>
         <?php } ?>
         <?php for ($i = 1; $i <= $totalPages; $i++) { ?>
@@ -34,4 +38,5 @@
         <?php } ?>
     </ul>
 </body>
+
 </html>

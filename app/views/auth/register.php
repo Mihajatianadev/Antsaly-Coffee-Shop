@@ -50,7 +50,7 @@ $errors = $errors ?? [];
 
     <button type="submit">S’inscrire</button>
   </form>
-  <p>Déjà inscrit ? <a href="<?= $escape($baseUrl) ?>/login">Se connecter</a></p>
+  <p>Déjà inscrit ? <a href= "/login"> Se connecter</a></p>
 </main>
 </body>
 </html>

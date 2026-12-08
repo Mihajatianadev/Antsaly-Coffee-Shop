@@ -4,7 +4,7 @@ $escape = static function ($value) {
 };
 $loggedIn = $loggedIn ?? false;
 ?>
-<!doctype html>
+<!doctype html> 
 <html lang="fr">
 <head>
   <meta charset="utf-8">
