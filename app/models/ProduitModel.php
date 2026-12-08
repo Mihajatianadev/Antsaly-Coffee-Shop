@@ -118,9 +118,25 @@ class ProduitModel {
 
   public function find($id) {
     $statement = $this->pdo->prepare(
-      'SELECT id, nom, description, ingredients, prix, image, stock_actuel, date_creation
-       FROM produit
-       WHERE id = ?'
+      'SELECT
+            p.id,
+            p.nom,
+            p.description,
+            p.ingredients,
+            p.prix,
+            p.image,
+            p.stock_actuel,
+            p.date_creation,
+            c.nom AS categorie,
+            sc.nom AS sous_categorie
+
+        FROM produit p
+
+        LEFT JOIN produit_categorie pc ON pc.produit_id = p.id
+        LEFT JOIN categorie c ON c.id = pc.categorie_id
+        LEFT JOIN sous_categorie sc ON sc.id = pc.sous_categorie_id
+
+        WHERE p.id = ?'
     );
     $statement->execute([(int)$id]);
     $produit = $statement->fetch();

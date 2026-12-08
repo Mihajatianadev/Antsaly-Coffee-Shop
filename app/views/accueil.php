@@ -27,7 +27,7 @@
         <input type="submit" value="Rechercher">
         <input type="reset" value="Reinitialiser le filtre" onclick="resetFilter()">
     </form>
-    <table>
+    <table width=60% border=1>
         <thead>
             <tr>
                 <th>Nom</th>
