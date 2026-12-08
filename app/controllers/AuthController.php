@@ -1,10 +1,13 @@
 <?php
-class AuthController {
-  private static function model() {
+class AuthController
+{
+  private static function model()
+  {
     return new PersonnelModel(Flight::db());
   }
 
-  private static function input() {
+  private static function input()
+  {
     $data = Flight::request()->data;
 
     return [
@@ -16,7 +19,8 @@ class AuthController {
     ];
   }
 
-  public static function csrfToken() {
+  public static function csrfToken()
+  {
     if (empty($_SESSION['csrf_token'])) {
       $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
     }
@@ -24,13 +28,15 @@ class AuthController {
     return $_SESSION['csrf_token'];
   }
 
-  public static function verifyCsrf($token) {
+  public static function verifyCsrf($token)
+  {
     return isset($_SESSION['csrf_token']) &&
       is_string($token) &&
       hash_equals($_SESSION['csrf_token'], $token);
   }
 
-  public static function showRegister() {
+  public static function showRegister()
+  {
     Flight::render('auth/register', [
       'baseUrl' => APP_BASE_URL,
       'csrfToken' => self::csrfToken(),
@@ -39,7 +45,8 @@ class AuthController {
     ]);
   }
 
-  public static function postRegister() {
+  public static function postRegister()
+  {
     $input = self::input();
     $model = self::model();
 
@@ -51,7 +58,10 @@ class AuthController {
         'values' => ['prenom' => '', 'email' => ''],
         'errors' => [
           '_global' => 'Le formulaire a expiré. Veuillez réessayer.',
-          'prenom' => '', 'email' => '', 'password' => '', 'confirm_password' => '',
+          'prenom' => '',
+          'email' => '',
+          'password' => '',
+          'confirm_password' => '',
         ],
       ]);
       return;
@@ -80,7 +90,8 @@ class AuthController {
     ]);
   }
 
-  public static function showLogin() {
+  public static function showLogin()
+  {
     Flight::render('auth/login', [
       'baseUrl' => APP_BASE_URL,
       'csrfToken' => self::csrfToken(),
@@ -91,7 +102,8 @@ class AuthController {
     ]);
   }
 
-  public static function postLogin() {
+  public static function postLogin()
+  {
     $input = self::input();
     if (!self::verifyCsrf($input['csrf_token'])) {
       http_response_code(400);
@@ -126,10 +138,11 @@ class AuthController {
     $_SESSION['personnel_id'] = (int)$personnel['id'];
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 
-    Flight::redirect(APP_BASE_URL . '/accueil');
+    Flight::redirect(appUrl('/accueil'));
   }
 
-  public static function logout() {
+  public static function logout()
+  {
     $data = Flight::request()->data;
     $token = (string)($data->csrf_token ?? '');
     if (!self::verifyCsrf($token)) {
@@ -141,6 +154,6 @@ class AuthController {
     $_SESSION = [];
     session_regenerate_id(true);
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-    Flight::redirect(APP_BASE_URL . '/login');
+    Flight::redirect(appUrl('/login'));
   }
 }
