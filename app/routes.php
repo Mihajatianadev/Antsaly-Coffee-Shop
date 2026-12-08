@@ -19,8 +19,15 @@ function appUrl($path)
   return $scheme . '://' . $host . APP_BASE_URL . $path;
 }
 
+// Redirection directe par en-tête HTTP, sans échappement des slashes
+function redirectTo($path)
+{
+  header('Location: ' . appUrl($path), true, 303);
+  exit;
+}
+
 Flight::route('GET /', function () {
-  Flight::redirect(appUrl('/register'));
+  redirectTo('/register');
 });
 Flight::route('GET /register', ['AuthController', 'showRegister']);
 Flight::route('POST /register', ['AuthController', 'postRegister']);

@@ -138,7 +138,7 @@ class AuthController
     $_SESSION['personnel_id'] = (int)$personnel['id'];
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 
-    Flight::redirect(appUrl('/accueil'));
+    redirectTo('/accueil');
   }
 
   public static function logout()
@@ -154,6 +154,6 @@ class AuthController
     $_SESSION = [];
     session_regenerate_id(true);
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-    Flight::redirect(appUrl('/login'));
+    redirectTo('/login');
   }
 }
