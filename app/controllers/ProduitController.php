@@ -6,11 +6,18 @@ class ProduitController {
 
   public static function accueil() {
     $model = self::model();
-    $produits = $model->all();
+    $page = max(1, (int) Flight::request()->query->page);
+    $limit = 5;
+
+    $produits = $model->paginate($page, $limit);
+    $total = $model->count();
+
+    $totalPages = ceil($total / $limit);
 
     Flight::render('accueil', [
-      'baseUrl' => APP_BASE_URL,
-      'produits' => $produits,
+        'baseUrl' => APP_BASE_URL,
+        'produits' => $produits,
+        'totalPages' => $totalPages
     ]);
   }
 

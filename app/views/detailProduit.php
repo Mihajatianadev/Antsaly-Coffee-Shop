@@ -6,11 +6,11 @@
     <title>Produit</title>
 </head>
 <body>
-    <h1>Produit <?= $produit['id'] ?></h1>
-
     <?php if ($produit == null) { ?>
         <p>Produit introuvable</p>
     <?php } else { ?>
+        <h1>Produit <?= $produit['id'] ?></h1>
+
         <p>Nom : <?= $produit['nom'] ?></p>
         <p>Description : <?= $produit['description'] ?></p>
         <p>Ingredients : <?= $produit['ingredients'] ?></p>

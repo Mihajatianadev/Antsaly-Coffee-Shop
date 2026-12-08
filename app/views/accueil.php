@@ -6,6 +6,19 @@
     <title>Accueil</title>
 </head>
 <body>
+    <form action="" method="get">
+        <input type="search" name="produit" id="">
+        <select name="categorie" id="">
+            <?php foreach ($categories as $categorie) { ?>
+                <option value="<?= $categorie['id'] ?>"><?= $categorie['nom'] ?></option>
+            <?php } ?>
+        </select>
+        <select name="sous_categorie" id="">
+            <?php foreach ($sous_categories as $sous_categorie) { ?>
+                <option value="<?= $sous_categorie['id'] ?>"><?= $sous_categorie['nom'] ?></option>
+            <?php } ?>
+        </select>
+    </form>
     <ul>
         <?php if ($produits == null || empty($produits)) { ?>
             <li>Aucun produit disponible</li>
@@ -13,6 +26,11 @@
             <?php foreach ($produits as $produit) { ?>
                 <a href="/produit/<?= $produit['id'] ?>"><li><?= $produit['nom'] ?></li></a>
             <?php } ?>
+        <?php } ?>
+        <?php for ($i = 1; $i <= $totalPages; $i++) { ?>
+            <a href="?page=<?= $i ?>">
+                <?= $i ?>
+            </a>
         <?php } ?>
     </ul>
 </body>

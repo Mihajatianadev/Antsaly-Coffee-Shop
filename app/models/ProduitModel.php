@@ -14,6 +14,54 @@ class ProduitModel {
     )->fetchAll();
   }
 
+  public function paginate($page = 1, $limit = 10, $categorie_id = null, $sous_categorie_id = null) {
+    $offset = ($page - 1) * $limit;
+
+    $sql = 'SELECT
+                p.id,
+                p.nom,
+                p.description,
+                p.ingredients,
+                p.prix,
+                p.image,
+                p.stock_actuel,
+                p.date_creation,
+                c.nom AS categorie,
+                sc.nom AS sous_categorie
+
+            FROM produit p
+
+            LEFT JOIN produit_categorie pc ON pc.produit_id = p.id
+            LEFT JOIN categorie c ON c.id = pc.categorie_id
+            LEFT JOIN sous_categorie sc ON sc.id = pc.sous_categorie_id';
+
+    if ($categorie_id !== null) {
+        $sql .= ' AND c.id = :categorie_id';
+    }
+
+    if ($sous_categorie_id !== null) {
+        $sql .= ' AND sc.id = :sous_categorie_id';
+    }
+
+    $sql .= 'ORDER BY p.id DESC
+            LIMIT :limit OFFSET :offset';
+    
+    $stmt = $this->pdo->prepare($sql);
+
+    $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+    $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+
+    $stmt->execute();
+
+    return $stmt->fetchAll();
+  }
+
+  public function count() {
+    return $this->pdo
+        ->query('SELECT COUNT(*) FROM produit')
+        ->fetchColumn();
+  }
+
   public function find($id) {
     $statement = $this->pdo->prepare(
       'SELECT id, nom, description, ingredients, prix, image, stock_actuel, date_creation
