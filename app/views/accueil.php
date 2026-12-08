@@ -8,35 +8,67 @@
 </head>
 
 <body>
-    <form action="" method="get">
-        <input type="search" name="produit" id="" placeholder="Rechercher un produit">
+    <p>Filtre</p>
+    <form action="<?= htmlspecialchars($filterAction) ?>" method="get">
+        <input type="search" name="produit" placeholder="Rechercher un produit" value="<?= htmlspecialchars($filters['produit'] ?? '') ?>">
         <select name="categorie" id="">
+            <option value="">Toutes les catégories</option>
             <?php foreach ($categories as $categorie) { ?>
-                <option value="<?= $categorie['id'] ?>"><?= $categorie['nom'] ?></option>
+                <option value="<?= (int)$categorie['id'] ?>" <?= (string)($filters['categorie'] ?? '') === (string)$categorie['id'] ? 'selected' : '' ?>><?= htmlspecialchars($categorie['nom']) ?></option>
             <?php } ?>
         </select>
         <select name="sous_categorie" id="">
+            <option value="">Toutes les sous-catégories</option>
             <?php foreach ($sous_categories as $sous_categorie) { ?>
-                <option value="<?= $sous_categorie['id'] ?>"><?= $sous_categorie['nom'] ?></option>
+                <option value="<?= (int)$sous_categorie['id'] ?>" <?= (string)($filters['sous_categorie'] ?? '') === (string)$sous_categorie['id'] ? 'selected' : '' ?>><?= htmlspecialchars($sous_categorie['nom']) ?></option>
             <?php } ?>
         </select>
+
+        <input type="submit" value="Rechercher">
+        <input type="reset" value="Reinitialiser le filtre" onclick="resetFilter()">
     </form>
-    <ul>
+    <table>
+        <thead>
+            <tr>
+                <th>Nom</th>
+                <th>Catégorie</th>
+                <th>Sous-catégorie</th>
+            </tr>
+        </thead>
+        <tbody>
         <?php if ($produits == null || empty($produits)) { ?>
-            <li>Aucun produit disponible</li>
+            <tr>
+                <td colspan="3">Aucun produit disponible</td>
+            </tr>
         <?php } else { ?>
             <?php foreach ($produits as $produit) { ?>
-                <a href="<?= htmlspecialchars($baseUrl) ?>/produit/<?= (int)$produit['id'] ?>">
-                    <li><?= htmlspecialchars($produit['nom']) ?></li>
-                </a>
+                <tr>
+                    <td>
+                        <a href="<?= htmlspecialchars($baseUrl) ?>/produit/<?= (int)$produit['id'] ?>">
+                            <?= htmlspecialchars($produit['nom']) ?>
+                        </a>
+                    </td>
+                    <td><?= htmlspecialchars($produit['categorie'] ?? '—') ?></td>
+                    <td><?= htmlspecialchars($produit['sous_categorie'] ?? '—') ?></td>
+                </tr>
             <?php } ?>
         <?php } ?>
+        </tbody>
+    </table>
+    <nav>
         <?php for ($i = 1; $i <= $totalPages; $i++) { ?>
-            <a href="?page=<?= $i ?>">
+            <?php $pageQuery = array_merge(array_filter($filters ?? [], static function ($value) { return $value !== '' && $value !== null; }), ['page' => $i]); ?>
+            <a href="<?= htmlspecialchars($filterAction === '/accueil/filtre' && array_filter($filters ?? []) ? '/accueil/filtre' : '/accueil') ?>?<?= htmlspecialchars(http_build_query($pageQuery)) ?>">
                 <?= $i ?>
             </a>
         <?php } ?>
-    </ul>
+    </nav>
 </body>
 
 </html>
+
+<script>
+    function resetFilter() {
+        window.location.href = "/accueil";
+    }
+</script>

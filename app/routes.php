@@ -61,4 +61,5 @@ Flight::route('DELETE /api/personnel/@id', ['PersonnelController', 'delete']);
 // Flight::route('DELETE /api/catalogue/@resource/@id', ['CatalogueController', 'delete']);
 
 Flight::route('GET /accueil', ['ProduitController', 'accueil']);
+Flight::route('GET /accueil/filtre', ['ProduitController', 'filtre']);
 Flight::route('GET /produit/@id', ['ProduitController', 'detailProduit']);

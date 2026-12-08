@@ -14,7 +14,11 @@ class ProduitModel {
     )->fetchAll();
   }
 
-  public function paginate($page = 1, $limit = 10, $categorie_id = null, $sous_categorie_id = null) {
+  public function paginate($page = 1, $limit = 10, $produit = null, $categorie_id = null, $sous_categorie_id = null) {
+    $produit = trim((string)($produit ?? ''));
+    $produit = $produit === '' ? null : $produit;
+    $categorie_id = ($categorie_id === null || $categorie_id === '') ? null : (int)$categorie_id;
+    $sous_categorie_id = ($sous_categorie_id === null || $sous_categorie_id === '') ? null : (int)$sous_categorie_id;
     $offset = ($page - 1) * $limit;
 
     $sql = 'SELECT
@@ -37,6 +41,10 @@ class ProduitModel {
             
             WHERE 1=1';
 
+    if ($produit !== null) {
+        $sql .= ' AND LOWER(TRIM(p.nom)) LIKE LOWER(:produit)';
+    }
+
     if ($categorie_id !== null) {
         $sql .= ' AND c.id = :categorie_id';
     }
@@ -50,6 +58,18 @@ class ProduitModel {
     
     $stmt = $this->pdo->prepare($sql);
 
+    if ($produit !== null) {
+        $stmt->bindValue(':produit', '%' . $produit . '%', PDO::PARAM_STR);
+    }
+
+    if ($categorie_id !== null) {
+        $stmt->bindValue(':categorie_id', $categorie_id, PDO::PARAM_INT);
+    }
+
+    if ($sous_categorie_id !== null) {
+        $stmt->bindValue(':sous_categorie_id', $sous_categorie_id, PDO::PARAM_INT);
+    }
+
     $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
     $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
 
@@ -58,10 +78,42 @@ class ProduitModel {
     return $stmt->fetchAll();
   }
 
-  public function count() {
-    return $this->pdo
-        ->query('SELECT COUNT(*) FROM produit')
-        ->fetchColumn();
+  public function countPaginated($produit = null, $categorie_id = null, $sous_categorie_id = null) {
+    $produit = trim((string)($produit ?? ''));
+    $produit = $produit === '' ? null : $produit;
+    $categorie_id = ($categorie_id === null || $categorie_id === '') ? null : (int)$categorie_id;
+    $sous_categorie_id = ($sous_categorie_id === null || $sous_categorie_id === '') ? null : (int)$sous_categorie_id;
+
+    $sql = 'SELECT COUNT(DISTINCT p.id)
+            FROM produit p
+            LEFT JOIN produit_categorie pc ON pc.produit_id = p.id
+            LEFT JOIN categorie c ON c.id = pc.categorie_id
+            LEFT JOIN sous_categorie sc ON sc.id = pc.sous_categorie_id
+            WHERE 1=1';
+
+    if ($produit !== null) {
+      $sql .= ' AND LOWER(TRIM(p.nom)) LIKE LOWER(:produit)';
+    }
+    if ($categorie_id !== null) {
+      $sql .= ' AND c.id = :categorie_id';
+    }
+    if ($sous_categorie_id !== null) {
+      $sql .= ' AND sc.id = :sous_categorie_id';
+    }
+
+    $stmt = $this->pdo->prepare($sql);
+    if ($produit !== null) {
+      $stmt->bindValue(':produit', '%' . $produit . '%', PDO::PARAM_STR);
+    }
+    if ($categorie_id !== null) {
+      $stmt->bindValue(':categorie_id', $categorie_id, PDO::PARAM_INT);
+    }
+    if ($sous_categorie_id !== null) {
+      $stmt->bindValue(':sous_categorie_id', $sous_categorie_id, PDO::PARAM_INT);
+    }
+    $stmt->execute();
+
+    return (int)$stmt->fetchColumn();
   }
 
   public function find($id) {
