@@ -40,6 +40,7 @@ $loggedIn = $loggedIn ?? false;
              value="<?= $escape($email ?? '') ?>">
       <label for="password">Mot de passe</label>
       <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <a href="<?= $escape($baseUrl) ?>/login/mot-de-passe-oublie">Mot de passe oublié ?</a>
       <button type="submit">Se connecter</button>
     </form>
     <p>Pas encore de compte ? <a href="<?= $escape($baseUrl) ?>/register">S’inscrire</a></p>

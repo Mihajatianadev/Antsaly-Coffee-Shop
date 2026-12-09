@@ -64,6 +64,12 @@ class PersonnelModel {
     return (bool)$statement->fetchColumn();
   }
 
+  public function updatePasswordByEmail($email, $passwordHash) {
+    $statement = $this->pdo->prepare('UPDATE personnel SET mot_de_passe = ? WHERE email = ?');
+    $statement->execute([(string)$passwordHash, strtolower(trim((string)$email))]);
+    return $statement->rowCount() > 0;
+  }
+
   public function create(array $personnel) {
     $statement = $this->pdo->prepare(
       'INSERT INTO personnel

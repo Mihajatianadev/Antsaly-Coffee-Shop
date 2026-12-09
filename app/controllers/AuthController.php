@@ -92,14 +92,81 @@ class AuthController
 
   public static function showLogin()
   {
+    $resetDone = isset($_GET['password_reset']) && $_GET['password_reset'] === '1';
     Flight::render('auth/login', [
       'baseUrl' => APP_BASE_URL,
       'csrfToken' => self::csrfToken(),
       'email' => '',
       'error' => '',
-      'success' => '',
+      'success' => $resetDone ? 'Votre mot de passe a été modifié. Vous pouvez vous connecter.' : '',
       'loggedIn' => false,
     ]);
+  }
+
+  private static function renderForgotPassword($step, $values = [], $error = '', $success = '')
+  {
+    Flight::render('auth/forgot-password', [
+      'baseUrl' => APP_BASE_URL,
+      'csrfToken' => self::csrfToken(),
+      'step' => $step,
+      'email' => (string)($values['email'] ?? ''),
+      'error' => $error,
+      'success' => $success,
+    ]);
+  }
+
+  public static function showForgotPassword()
+  {
+    unset($_SESSION['password_reset_email']);
+    self::renderForgotPassword('email');
+  }
+
+  public static function postForgotPasswordEmail()
+  {
+    $data = Flight::request()->data;
+    $token = (string)($data->csrf_token ?? '');
+    $email = strtolower(trim((string)($data->email ?? '')));
+    if (!self::verifyCsrf($token)) {
+      http_response_code(400);
+      self::renderForgotPassword('email', ['email' => $email], 'Le formulaire a expiré. Veuillez réessayer.');
+      return;
+    }
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 150) {
+      self::renderForgotPassword('email', ['email' => $email], 'Veuillez saisir une adresse email valide.');
+      return;
+    }
+    if (!self::model()->emailExists($email)) {
+      self::renderForgotPassword('email', ['email' => $email], 'Aucun compte ne correspond à cette adresse email.');
+      return;
+    }
+    $_SESSION['password_reset_email'] = $email;
+    self::renderForgotPassword('password', ['email' => $email]);
+  }
+
+  public static function postResetPassword()
+  {
+    $data = Flight::request()->data;
+    $token = (string)($data->csrf_token ?? '');
+    $email = (string)($_SESSION['password_reset_email'] ?? '');
+    if (!self::verifyCsrf($token) || $email === '' || !self::model()->emailExists($email)) {
+      unset($_SESSION['password_reset_email']);
+      http_response_code(400);
+      self::renderForgotPassword('email', [], 'La demande a expiré. Veuillez recommencer.');
+      return;
+    }
+    $password = (string)($data->password ?? '');
+    $confirmation = (string)($data->confirm_password ?? '');
+    if (strlen($password) < 8 || strlen($password) > 1024) {
+      self::renderForgotPassword('password', ['email' => $email], 'Le mot de passe doit contenir entre 8 et 1024 caractères.');
+      return;
+    }
+    if ($password !== $confirmation) {
+      self::renderForgotPassword('password', ['email' => $email], 'Les mots de passe ne correspondent pas.');
+      return;
+    }
+    self::model()->updatePasswordByEmail($email, password_hash($password, PASSWORD_DEFAULT));
+    unset($_SESSION['password_reset_email']);
+    redirectTo('/login?password_reset=1');
   }
 
   public static function postLogin()

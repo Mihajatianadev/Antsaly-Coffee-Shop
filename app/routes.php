@@ -37,6 +37,9 @@ Flight::route('GET /register', ['AuthController', 'showRegister']);
 Flight::route('POST /register', ['AuthController', 'postRegister']);
 Flight::route('GET /login', ['AuthController', 'showLogin']);
 Flight::route('POST /login', ['AuthController', 'postLogin']);
+Flight::route('GET /login/mot-de-passe-oublie', ['AuthController', 'showForgotPassword']);
+Flight::route('POST /login/mot-de-passe-oublie', ['AuthController', 'postForgotPasswordEmail']);
+Flight::route('POST /login/nouveau-mot-de-passe', ['AuthController', 'postResetPassword']);
 Flight::route('POST /logout', ['AuthController', 'logout']);
 
 Flight::route('GET /admin', function () {
