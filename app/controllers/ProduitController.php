@@ -4,6 +4,17 @@ class ProduitController {
     return new ProduitModel(Flight::db());
   }
 
+  private static function panierCount() {
+    $jeton = $_SESSION['panier_jeton'] ?? null;
+    if (!$jeton) {
+      return 0;
+    }
+
+    $model = new PanierModel(Flight::db());
+
+    return $model->compterParJeton($jeton);
+  }
+
   public static function accueil() {
     $model = self::model();
     $page = max(1, (int) Flight::request()->query->page);
@@ -21,6 +32,8 @@ class ProduitController {
     
     Flight::render('accueil', [
         'baseUrl' => APP_BASE_URL,
+        'csrfToken' => AuthController::csrfToken(),
+        'panierCount' => self::panierCount(),
         'produits' => $produits,
         'totalPages' => $totalPages,
         'categories' => $categories,
@@ -30,7 +43,7 @@ class ProduitController {
     ]);
   }
 
-  public function filtre() {
+  public static function filtre() {
     $model = self::model();
     $page = max(1, (int) Flight::request()->query->page);
     $limit = 5;
@@ -51,6 +64,8 @@ class ProduitController {
     
     Flight::render('accueil', [
         'baseUrl' => APP_BASE_URL,
+        'csrfToken' => AuthController::csrfToken(),
+        'panierCount' => self::panierCount(),
         'produits' => $produits,
         'totalPages' => $totalPages,
         'categories' => $categories,
@@ -70,6 +85,8 @@ class ProduitController {
 
     Flight::render('detailProduit', [
       'baseUrl' => APP_BASE_URL,
+      'csrfToken' => AuthController::csrfToken(),
+      'panierCount' => self::panierCount(),
       'produit' => $produit,
     ]);
   }

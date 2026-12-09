@@ -3,6 +3,7 @@ require_once __DIR__ . '/controllers/AuthController.php';
 require_once __DIR__ . '/controllers/PersonnelController.php';
 require_once __DIR__ . '/controllers/CatalogueController.php';
 require_once __DIR__ . '/controllers/ProduitController.php';
+require_once __DIR__ . '/controllers/PanierController.php';
 require_once __DIR__ . '/services/AuthorizationService.php';
 require_once __DIR__ . '/controllers/BackOfficeController.php';
 require_once __DIR__ . '/models/PersonnelModel.php';
@@ -10,6 +11,7 @@ require_once __DIR__ . '/models/CategorieModel.php';
 require_once __DIR__ . '/models/SousCategorieModel.php';
 require_once __DIR__ . '/models/ProduitModel.php';
 require_once __DIR__ . '/models/ProduitCategorieModel.php';
+require_once __DIR__ . '/models/PanierModel.php';
 require_once __DIR__ . '/services/PersonnelService.php';
 require_once __DIR__ . '/services/Validator.php';
 
@@ -63,5 +65,11 @@ Flight::route('DELETE /api/personnel/@id', ['PersonnelController', 'delete']);
 Flight::route('GET /accueil', ['ProduitController', 'accueil']);
 Flight::route('GET /accueil/filtre', ['ProduitController', 'filtre']);
 Flight::route('GET /produit/@id', ['ProduitController', 'detailProduit']);
+Flight::route('GET /panier', ['PanierController', 'page']);
+Flight::route('POST /panier/ajouter', ['PanierController', 'ajouter']);
+Flight::route('POST /panier/modifier', ['PanierController', 'modifier']);
+Flight::route('POST /panier/supprimer', ['PanierController', 'supprimer']);
+Flight::route('GET /panier/compter', ['PanierController', 'compter']);
+
 Flight::route('GET /produit/modifier/@id', ['BackOfficeController', 'renderProduitForm']);
 Flight::route('POST /produit/modifier/@id', ['BackOfficeController', 'updateProduit']);
