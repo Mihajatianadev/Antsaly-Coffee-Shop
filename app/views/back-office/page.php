@@ -55,13 +55,24 @@ $canAdmin = $role === 'admin';
     <?php if ($page === 'stock'): ?>
       <div class="card">
         <table>
-          <thead><tr><th>Produit</th><th>Stock actuel</th><th>Prix</th></tr></thead>
+          <thead>
+            <tr>
+              <th>Produit</th>
+              <th>Stock actuel</th>
+              <th>Prix</th>
+              <th>Action</th>
+            </tr>
+          </thead>
           <tbody>
           <?php foreach (($produits ?? []) as $produit): ?>
             <tr>
               <td><?= $escape($produit['nom']) ?></td>
               <td><?= (int)$produit['stock_actuel'] ?></td>
               <td><?= (int)$produit['prix'] ?></td>
+              <td>
+                <a href="<?= $escape($baseUrl) ?>/produit/modifier/<?= (int)$produit['id'] ?>">Modifier</a>
+                <a href="" onclick="return confirm('Voulez-vous vraiment supprimer ce produit ?')">Supprimer</a>
+              </td>
             </tr>
           <?php endforeach; ?>
           </tbody>

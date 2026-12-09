@@ -73,4 +73,5 @@ class ProduitController {
       'produit' => $produit,
     ]);
   }
+
 }

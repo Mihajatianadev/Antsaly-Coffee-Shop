@@ -92,7 +92,7 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tri par colonne sur l'ensemble des données (côté serveur) | [ ] | … | … |
+| Tri par colonne sur l'ensemble des données (côté serveur) | [X] | 08/12/2026 | 4051 |
 | Recherche textuelle avec délai de déclenchement | [X] | 08/12/2026 | 4051 |
 | Filtres (statut, date, catégorie) | [X] | 08/12/2026 | 4051 |
 | Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [X] | 08/12/2026 | 4051 |
