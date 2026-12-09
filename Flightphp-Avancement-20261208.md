@@ -98,9 +98,8 @@
 | Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [X] | 08/12/2026 | 4051 |
 | Message clair quand aucun résultat ne correspond | [X] | 08/12/2026 | 4051 |
 
-**Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :**
-
-…
+**Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :*
+*
 
 **Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** …
 
