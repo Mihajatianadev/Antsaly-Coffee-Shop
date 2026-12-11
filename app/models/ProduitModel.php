@@ -10,6 +10,7 @@ class ProduitModel {
     return $this->pdo->query(
       'SELECT id, nom, description, ingredients, prix, image, stock_actuel, date_creation
        FROM produit
+       WHERE deleted_at IS NULL
        ORDER BY id DESC'
     )->fetchAll();
   }
@@ -39,7 +40,7 @@ class ProduitModel {
             LEFT JOIN categorie c ON c.id = pc.categorie_id
             LEFT JOIN sous_categorie sc ON sc.id = pc.sous_categorie_id
             
-            WHERE 1=1';
+            WHERE p.deleted_at IS NULL';
 
     if ($produit !== null) {
         $sql .= ' AND LOWER(TRIM(p.nom)) LIKE LOWER(:produit)';
@@ -89,7 +90,7 @@ class ProduitModel {
             LEFT JOIN produit_categorie pc ON pc.produit_id = p.id
             LEFT JOIN categorie c ON c.id = pc.categorie_id
             LEFT JOIN sous_categorie sc ON sc.id = pc.sous_categorie_id
-            WHERE 1=1';
+            WHERE p.deleted_at IS NULL';
 
     if ($produit !== null) {
       $sql .= ' AND LOWER(TRIM(p.nom)) LIKE LOWER(:produit)';
@@ -136,7 +137,7 @@ class ProduitModel {
         LEFT JOIN categorie c ON c.id = pc.categorie_id
         LEFT JOIN sous_categorie sc ON sc.id = pc.sous_categorie_id
 
-        WHERE p.id = ?'
+        WHERE p.id = ? AND p.deleted_at IS NULL'
     );
     $statement->execute([(int)$id]);
     $produit = $statement->fetch();
@@ -145,7 +146,7 @@ class ProduitModel {
   }
 
   public function exists($id) {
-    $statement = $this->pdo->prepare('SELECT 1 FROM produit WHERE id = ?');
+    $statement = $this->pdo->prepare('SELECT 1 FROM produit WHERE id = ? AND deleted_at IS NULL');
     $statement->execute([(int)$id]);
 
     return (bool)$statement->fetchColumn();
@@ -189,9 +190,19 @@ class ProduitModel {
   }
 
   public function delete($id) {
-    $statement = $this->pdo->prepare('DELETE FROM produit WHERE id = ?');
+    $statement = $this->pdo->prepare(
+      "UPDATE produit SET deleted_at = datetime('now','localtime')
+       WHERE id = ? AND deleted_at IS NULL"
+    );
     $statement->execute([(int)$id]);
 
     return $statement->rowCount() > 0;
+  }
+
+  public function deleted() {
+    return $this->pdo->query(
+      'SELECT id, nom, prix, stock_actuel, deleted_at
+       FROM produit WHERE deleted_at IS NOT NULL ORDER BY deleted_at DESC, id DESC'
+    )->fetchAll();
   }
 }

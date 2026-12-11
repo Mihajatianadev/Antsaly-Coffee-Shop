@@ -5,7 +5,7 @@ class BackOfficeController
   private static function renderPage($title, $page, array $extra = [])
   {
     $personnel = AuthorizationService::requireHtmlRole(
-      $page === 'stock'
+      in_array($page, ['stock', 'corbeille'], true)
         ? ['admin', 'inventoriste']
         : ($page === 'mouvements-stock'
           ? ['admin', 'inventoriste']
@@ -82,6 +82,27 @@ class BackOfficeController
     self::renderPage('Gestion du stock', 'stock', [
       'produits' => $model->all(),
     ]);
+  }
+
+  public static function corbeille()
+  {
+    $model = new ProduitModel(Flight::db());
+    self::renderPage('Corbeille', 'corbeille', [
+      'produitsSupprimes' => $model->deleted(),
+    ]);
+  }
+
+  public static function supprimerProduit($id)
+  {
+    AuthorizationService::requireHtmlRole(['admin', 'inventoriste']);
+    $data = Flight::request()->data;
+    if (!AuthController::verifyCsrf($data->csrf_token ?? null)) {
+      http_response_code(403);
+      Flight::halt(403, 'Le formulaire a expiré. Rechargez la page puis réessayez.');
+    }
+
+    (new ProduitModel(Flight::db()))->delete((int)$id);
+    redirectTo('/stock');
   }
 
   public static function mouvementsStock()

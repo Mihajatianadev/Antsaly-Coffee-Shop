@@ -27,3 +27,6 @@ CREATE TABLE produit_categorie (
     categorie_id      INTEGER NOT NULL REFERENCES categorie(id),
     sous_categorie_id INTEGER REFERENCES sous_categorie(id)
 )
+
+ALTER TABLE produit 
+ADD COLUMN deleted_at TEXT DEFAULT NULL;

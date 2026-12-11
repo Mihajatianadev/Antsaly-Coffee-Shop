@@ -29,6 +29,8 @@ $canAdmin = $role === 'admin';
     .table-wrap{overflow-x:auto}
     .muted{color:#657386}
     .status{display:inline-block;padding:.2rem .55rem;border-radius:999px;background:#edf2f7}
+    .btn{display:inline-block;padding:.4rem .65rem;border:0;border-radius:5px;background:#1769aa;color:#fff;text-decoration:none;font:inherit;cursor:pointer}
+    .btn-danger{background:#b42318}
     label{display:block;margin:.9rem 0 .35rem;font-weight:600}
     input,select{box-sizing:border-box;width:100%;max-width:34rem;padding:.65rem;border:1px solid #cbd3dd;border-radius:6px;font:inherit;background:#fff}
     .logout{margin-top:1.5rem;background:transparent;border:1px solid #9aa7b5;color:#fff;padding:.65rem;width:100%;border-radius:6px;cursor:pointer}
@@ -47,6 +49,7 @@ $canAdmin = $role === 'admin';
       <?php endif; ?>
       <?php if ($canAdmin || $role === 'inventoriste'): ?>
         <a class="<?= $page === 'stock' ? 'active' : '' ?>" href="<?= $escape($baseUrl) ?>/stock">Stock</a>
+        <a class="<?= $page === 'corbeille' ? 'active' : '' ?>" href="<?= $escape($baseUrl) ?>/corbeille">Corbeille</a>
         <a class="<?= $page === 'mouvements-stock' ? 'active' : '' ?>" href="<?= $escape($baseUrl) ?>/mouvements-stock">Mouvements de stock</a>
       <?php endif; ?>
       <?php if ($canAdmin || $role === 'serveur'): ?>
@@ -146,6 +149,32 @@ $canAdmin = $role === 'admin';
           <?php endif; ?>
         </section>
       <?php endif; ?>
+    <?php elseif ($page === 'corbeille'): ?>
+      <div class="card">
+        <?php if (empty($produitsSupprimes)): ?>
+          <p class="muted">La corbeille est vide.</p>
+        <?php else: ?>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Produit</th><th>Prix</th><th>Stock</th><th>Date de suppression</th><th>Actions</th></tr></thead>
+              <tbody>
+                <?php foreach ($produitsSupprimes as $produit): ?>
+                  <tr>
+                    <td><?= $escape($produit['nom']) ?></td>
+                    <td><?= number_format((int)$produit['prix'], 0, ',', ' ') ?> Ar</td>
+                    <td><?= (int)$produit['stock_actuel'] ?></td>
+                    <td><?= $escape($produit['deleted_at']) ?></td>
+                    <td>
+                      <button class="btn" type="button">Remettre</button>
+                      <button class="btn btn-danger" type="button">Supprimer définitivement</button>
+                    </td>
+                  </tr>
+                <?php endforeach; ?>
+              </tbody>
+            </table>
+          </div>
+        <?php endif; ?>
+      </div>
     <?php elseif ($page === 'stock'): ?>
       <div class="card">
         <table>
@@ -165,7 +194,10 @@ $canAdmin = $role === 'admin';
               <td><?= (int)$produit['prix'] ?></td>
               <td>
                 <a href="<?= $escape($baseUrl) ?>/produit/modifier/<?= (int)$produit['id'] ?>">Modifier</a>
-                <a href="" onclick="return confirm('Voulez-vous vraiment supprimer ce produit ?')">Supprimer</a>
+                <form method="post" action="<?= $escape($baseUrl) ?>/produit/supprimer/<?= (int)$produit['id'] ?>" style="display:inline">
+                  <input type="hidden" name="csrf_token" value="<?= $escape(AuthController::csrfToken()) ?>">
+                  <button class="btn btn-danger" type="submit" onclick="return confirm('Déplacer ce produit dans la corbeille ?')">Supprimer</button>
+                </form>
               </td>
             </tr>
           <?php endforeach; ?>
