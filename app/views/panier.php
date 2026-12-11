@@ -20,6 +20,7 @@
         .total-row td { font-weight: 700; font-size: 1.1rem; border-bottom: 0; }
         .actions { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-top: 1rem; }
         .btn-continue { display: inline-block; padding: .6rem 1rem; border-radius: 8px; background: #3b2a20; color: #fff; text-decoration: none; }
+        .btn-checkout { padding: .7rem 1rem; border: 0; border-radius: 8px; background: #a85b2a; color: #fff; font: inherit; cursor: pointer; }
         .flash { min-height: 1.25rem; margin: 0 0 1rem; font-weight: 600; }
         .flash.ok { color: #067647; }
         .flash.err { color: #b42318; }
@@ -96,6 +97,10 @@
 
         <div class="actions" data-panier-actions <?= empty($lignes) ? 'hidden' : '' ?>>
             <a class="btn-continue" href="<?= htmlspecialchars($baseUrl) ?>/accueil">← Continuer mes achats</a>
+            <form method="post" action="<?= htmlspecialchars($baseUrl) ?>/panier/valider">
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken) ?>">
+                <button class="btn-checkout" type="submit">Valider le panier</button>
+            </form>
         </div>
     </div>
 

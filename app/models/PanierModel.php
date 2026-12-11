@@ -31,6 +31,63 @@ class PanierModel {
     ];
   }
 
+  public function statut($panierId) {
+    $statement = $this->pdo->prepare('SELECT statut FROM panier WHERE id = ?');
+    $statement->execute([(int)$panierId]);
+    return $statement->fetchColumn() ?: null;
+  }
+
+  public function valider($panierId) {
+    $statement = $this->pdo->prepare(
+      "UPDATE panier SET statut = 'valide', date_maj = datetime('now','localtime')
+       WHERE id = ? AND statut = 'ouvert'
+         AND EXISTS (SELECT 1 FROM panier_ligne WHERE panier_id = panier.id)"
+    );
+    $statement->execute([(int)$panierId]);
+    return $statement->rowCount() > 0;
+  }
+
+  public function creerCommande($panierId, $telephone) {
+    $this->pdo->beginTransaction();
+    try {
+      $statement = $this->pdo->prepare(
+        "SELECT id FROM panier WHERE id = ? AND statut = 'valide'"
+      );
+      $statement->execute([(int)$panierId]);
+      if (!$statement->fetchColumn()) {
+        throw new DomainException('Ce panier n’est pas en attente de confirmation.');
+      }
+
+      $total = $this->total($panierId);
+      if ($this->compter($panierId) <= 0) {
+        throw new DomainException('Le panier est vide.');
+      }
+
+      $statement = $this->pdo->prepare(
+        'INSERT INTO commande (panier_id, total_produits, telephone_client) VALUES (?, ?, ?)'
+      );
+      $statement->execute([(int)$panierId, $total, $telephone]);
+      $commandeId = (int)$this->pdo->lastInsertId();
+
+      $statement = $this->pdo->prepare(
+        'INSERT INTO commande_ligne (commande_id, produit_id, quantite, prix_unitaire)
+         SELECT ?, pl.produit_id, pl.quantite, p.prix
+         FROM panier_ligne pl JOIN produit p ON p.id = pl.produit_id
+         WHERE pl.panier_id = ?'
+      );
+      $statement->execute([$commandeId, (int)$panierId]);
+
+      $statement = $this->pdo->prepare('DELETE FROM panier_ligne WHERE panier_id = ?');
+      $statement->execute([(int)$panierId]);
+
+      $this->pdo->commit();
+      return $commandeId;
+    } catch (Throwable $e) {
+      if ($this->pdo->inTransaction()) $this->pdo->rollBack();
+      throw $e;
+    }
+  }
+
   public function findProduit($id) {
     $statement = $this->pdo->prepare(
       'SELECT id, nom, prix, stock_actuel FROM produit WHERE id = ?'
@@ -70,6 +127,7 @@ class PanierModel {
   }
 
   public function enregistrerQuantite($panierId, $produitId, $quantite) {
+    if ($this->statut($panierId) !== 'ouvert') return false;
     $statement = $this->pdo->prepare(
       'SELECT id FROM panier_ligne WHERE panier_id = ? AND produit_id = ?'
     );
@@ -89,9 +147,11 @@ class PanierModel {
     }
 
     $this->touch($panierId);
+    return true;
   }
 
   public function supprimer($panierId, $produitId) {
+    if ($this->statut($panierId) !== 'ouvert') return false;
     $statement = $this->pdo->prepare(
       'DELETE FROM panier_ligne WHERE panier_id = ? AND produit_id = ?'
     );

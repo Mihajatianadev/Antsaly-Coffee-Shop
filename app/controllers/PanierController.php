@@ -76,6 +76,10 @@ class PanierController {
     $model = self::model();
     $panierId = self::panierId($model);
 
+    if ($model->statut($panierId) === 'valide') {
+      redirectTo('/panier/telephone');
+    }
+
     $lignes = array_map(
       [self::class, 'normaliserLigne'],
       $model->lignes($panierId)
@@ -87,6 +91,64 @@ class PanierController {
       'panierCount' => $model->compter($panierId),
       'lignes' => $lignes,
       'total' => $model->total($panierId),
+    ]);
+  }
+
+  public static function valider() {
+    $data = Flight::request()->data;
+    if (!self::verifierCsrf((string)($data->csrf_token ?? ''))) return;
+
+    $model = self::model();
+    $panierId = self::panierId($model);
+    if ($model->statut($panierId) === 'valide') {
+      redirectTo('/panier/telephone');
+    }
+    if (!$model->valider($panierId)) {
+      Flight::halt(422, 'Le panier est vide ou ne peut pas être validé.');
+    }
+    redirectTo('/panier/telephone');
+  }
+
+  public static function telephone() {
+    $model = self::model();
+    $panierId = self::panierId($model);
+    if ($model->statut($panierId) !== 'valide') redirectTo('/panier');
+
+    Flight::render('panier-telephone', [
+      'baseUrl' => APP_BASE_URL,
+      'csrfToken' => AuthController::csrfToken(),
+      'total' => $model->total($panierId),
+      'erreur' => $_SESSION['commande_erreur'] ?? '',
+    ]);
+    unset($_SESSION['commande_erreur']);
+  }
+
+  public static function confirmerCommande() {
+    $data = Flight::request()->data;
+    if (!self::verifierCsrf((string)($data->csrf_token ?? ''))) return;
+
+    $telephone = trim((string)($data->telephone ?? ''));
+    $telephoneCompact = preg_replace('/[ .()\-]/', '', $telephone);
+    if (!preg_match('/^\+?[0-9]{7,15}$/', $telephoneCompact)) {
+      $_SESSION['commande_erreur'] = 'Veuillez saisir un numéro de téléphone valide.';
+      redirectTo('/panier/telephone');
+    }
+
+    $model = self::model();
+    $panierId = self::panierId($model);
+    try {
+      $commandeId = $model->creerCommande($panierId, $telephoneCompact);
+    } catch (DomainException $e) {
+      $_SESSION['commande_erreur'] = $e->getMessage();
+      redirectTo('/panier/telephone');
+    }
+
+    // Garder l'ancien panier comme historique valide et démarrer le suivant.
+    $_SESSION['panier_jeton'] = bin2hex(random_bytes(32));
+
+    Flight::render('commande-confirmee', [
+      'baseUrl' => APP_BASE_URL,
+      'commandeId' => $commandeId,
     ]);
   }
 

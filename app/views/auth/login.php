@@ -44,6 +44,7 @@ $loggedIn = $loggedIn ?? false;
       <button type="submit">Se connecter</button>
     </form>
     <p>Pas encore de compte ? <a href="<?= $escape($baseUrl) ?>/register">S’inscrire</a></p>
+    <p><a href="<?= $escape($baseUrl) ?>/accueil">Continuer en site vitrine -></a></p>
   <?php endif; ?>
 </main>
 </body>

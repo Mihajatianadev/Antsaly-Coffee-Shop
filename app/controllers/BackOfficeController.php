@@ -22,7 +22,23 @@ class BackOfficeController
 
   public static function dashboard()
   {
-    self::renderPage('Tableau de bord', 'dashboard');
+    $pdo = Flight::db();
+    $stats = self::commandesDisponibles($pdo)
+      ? $pdo->query(
+        "SELECT COUNT(*) AS nombre,
+                COALESCE(SUM(total_produits), 0) AS chiffre_affaires,
+                SUM(CASE WHEN date(date_commande) = date('now','localtime') THEN 1 ELSE 0 END) AS aujourd_hui,
+                SUM(CASE WHEN statut = 'a_venir' THEN 1 ELSE 0 END) AS en_attente
+         FROM commande"
+      )->fetch()
+      : ['nombre' => 0, 'chiffre_affaires' => 0, 'aujourd_hui' => 0, 'en_attente' => 0];
+    $dernieresCommandes = self::commandesDisponibles($pdo) ? self::listerCommandes($pdo, 5) : [];
+
+    self::renderPage('Tableau de bord', 'dashboard', [
+      'statsCommandes' => $stats,
+      'dernieresCommandes' => $dernieresCommandes,
+      'commandesDisponibles' => self::commandesDisponibles($pdo),
+    ]);
   }
 
   public static function reservations()
@@ -32,7 +48,30 @@ class BackOfficeController
 
   public static function commandes()
   {
-    self::renderPage('Commandes', 'commandes');
+    $pdo = Flight::db();
+    self::renderPage('Commandes', 'commandes', [
+      'commandes' => self::commandesDisponibles($pdo) ? self::listerCommandes($pdo) : [],
+      'commandesDisponibles' => self::commandesDisponibles($pdo),
+    ]);
+  }
+
+  private static function commandesDisponibles(PDO $pdo)
+  {
+    $statement = $pdo->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'commande'");
+    return (bool)$statement->fetchColumn();
+  }
+
+  private static function listerCommandes(PDO $pdo, $limite = null)
+  {
+    $sql = "SELECT c.id, c.date_commande, c.telephone_client, c.total_produits, c.statut,
+                   (SELECT GROUP_CONCAT(p.nom || ' × ' || cl.quantite, ', ')
+                    FROM commande_ligne cl JOIN produit p ON p.id = cl.produit_id
+                    WHERE cl.commande_id = c.id) AS articles
+            FROM commande c ORDER BY c.date_commande DESC, c.id DESC";
+    if ($limite !== null) {
+      $sql .= ' LIMIT ' . (int)$limite;
+    }
+    return $pdo->query($sql)->fetchAll();
   }
 
   public static function stock()
@@ -48,7 +87,7 @@ class BackOfficeController
     self::renderPage('Gestion de la paie', 'paie');
   }
 
-  public function renderProduitForm($id, array $values = [], array $errors = [], $success = '')
+  public static function renderProduitForm($id, array $values = [], array $errors = [], $success = '')
   {
     AuthorizationService::requireHtmlRole(['admin', 'inventoriste']);
     $model = new ProduitModel(Flight::db());
