@@ -7,9 +7,11 @@ class BackOfficeController
     $personnel = AuthorizationService::requireHtmlRole(
       $page === 'stock'
         ? ['admin', 'inventoriste']
+        : ($page === 'mouvements-stock'
+          ? ['admin', 'inventoriste']
         : ($page === 'paie'
           ? ['admin', 'serveur']
-          : ['admin'])
+          : ['admin']))
     );
 
     Flight::render('back-office/page', array_merge([
@@ -80,6 +82,95 @@ class BackOfficeController
     self::renderPage('Gestion du stock', 'stock', [
       'produits' => $model->all(),
     ]);
+  }
+
+  public static function mouvementsStock()
+  {
+    $pdo = Flight::db();
+    $disponible = self::tableExiste($pdo, 'mouvement_stock')
+      && self::tableExiste($pdo, 'type_stock');
+    $message = $_SESSION['mouvement_stock_message'] ?? '';
+    unset($_SESSION['mouvement_stock_message']);
+
+    self::renderPage('Mouvements de stock', 'mouvements-stock', [
+      'mouvementsDisponibles' => $disponible,
+      'mouvementMessage' => $message,
+      'produits' => $disponible ? (new ProduitModel($pdo))->all() : [],
+      'mouvements' => $disponible ? $pdo->query(
+        'SELECT ms.id, ms.quantite, ms.date_mouvement, ts.type, p.nom AS produit
+         FROM mouvement_stock ms
+         JOIN type_stock ts ON ts.id = ms.type_stock_id
+         JOIN produit p ON p.id = ms.produit_id
+         ORDER BY ms.date_mouvement DESC, ms.id DESC'
+      )->fetchAll() : [],
+    ]);
+  }
+
+  public static function ajouterMouvementStock()
+  {
+    AuthorizationService::requireHtmlRole(['admin', 'inventoriste']);
+    $data = Flight::request()->data;
+    if (!AuthController::verifyCsrf($data->csrf_token ?? null)) {
+      $_SESSION['mouvement_stock_message'] = 'Le formulaire a expiré. Rechargez la page puis réessayez.';
+      redirectTo('/mouvements-stock');
+    }
+
+    $produitId = filter_var($data->produit_id ?? null, FILTER_VALIDATE_INT);
+    $quantite = filter_var($data->quantite ?? null, FILTER_VALIDATE_INT);
+    $type = (string)($data->type ?? '');
+    if (!$produitId || !$quantite || $quantite < 1 || !in_array($type, ['entree', 'sortie'], true)) {
+      $_SESSION['mouvement_stock_message'] = 'Choisissez un produit, un type de mouvement et une quantité valide.';
+      redirectTo('/mouvements-stock');
+    }
+
+    $pdo = Flight::db();
+    try {
+      $pdo->beginTransaction();
+      $statement = $pdo->prepare('SELECT stock_actuel FROM produit WHERE id = ?');
+      $statement->execute([$produitId]);
+      $stockActuel = $statement->fetchColumn();
+      if ($stockActuel === false) {
+        throw new DomainException('Produit introuvable.');
+      }
+      $stockActuel = (int)$stockActuel;
+      if ($type === 'sortie' && $quantite > $stockActuel) {
+        throw new DomainException('Stock insuffisant : il reste ' . $stockActuel . ' unité(s).');
+      }
+
+      $statement = $pdo->prepare('SELECT id FROM type_stock WHERE type = ? LIMIT 1');
+      $statement->execute([$type]);
+      $typeId = $statement->fetchColumn();
+      if (!$typeId) {
+        $statement = $pdo->prepare('INSERT INTO type_stock (type) VALUES (?)');
+        $statement->execute([$type]);
+        $typeId = $pdo->lastInsertId();
+      }
+
+      $nouveauStock = $type === 'entree' ? $stockActuel + $quantite : $stockActuel - $quantite;
+      $statement = $pdo->prepare('UPDATE produit SET stock_actuel = ? WHERE id = ?');
+      $statement->execute([$nouveauStock, $produitId]);
+      $statement = $pdo->prepare(
+        'INSERT INTO mouvement_stock (produit_id, type_stock_id, quantite) VALUES (?, ?, ?)'
+      );
+      $statement->execute([$produitId, (int)$typeId, $quantite]);
+      $pdo->commit();
+      $_SESSION['mouvement_stock_message'] = 'Le mouvement de stock a été enregistré.';
+    } catch (DomainException $e) {
+      if ($pdo->inTransaction()) $pdo->rollBack();
+      $_SESSION['mouvement_stock_message'] = $e->getMessage();
+    } catch (Throwable $e) {
+      if ($pdo->inTransaction()) $pdo->rollBack();
+      throw $e;
+    }
+
+    redirectTo('/mouvements-stock');
+  }
+
+  private static function tableExiste(PDO $pdo, $table)
+  {
+    $statement = $pdo->prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?");
+    $statement->execute([$table]);
+    return (bool)$statement->fetchColumn();
   }
 
   public static function paie()

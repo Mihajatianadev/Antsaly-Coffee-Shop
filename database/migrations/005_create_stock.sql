@@ -1,13 +1,14 @@
+CREATE TABLE type_stock (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    type          TEXT NOT NULL
+);
+
 CREATE TABLE mouvement_stock (
     id            INTEGER PRIMARY KEY AUTOINCREMENT,
     produit_id    INTEGER NOT NULL REFERENCES produit(id),
-    type          TEXT NOT NULL CHECK (type IN ('entree','sortie','vente')),
+    type_stock_id INTEGER REFERENCES type_stock(id),
     quantite      INTEGER NOT NULL CHECK (quantite > 0),
-    date_mouvement TEXT NOT NULL DEFAULT (datetime('now','localtime')),
-    personnel_id  INTEGER REFERENCES personnel(id),          -- inventoriste (NULL si vente en ligne)
-    commande_id   INTEGER REFERENCES commande(id),           -- si vente en ligne
-    service_id    INTEGER REFERENCES service(id),            -- si vente sur place
-    motif         TEXT
+    date_mouvement TEXT NOT NULL DEFAULT (datetime('now','localtime'))
 );
 
 CREATE TABLE commande (

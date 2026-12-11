@@ -50,6 +50,8 @@ Flight::route('GET /reservations', ['BackOfficeController', 'reservations']);
 Flight::route('GET /commandes', ['BackOfficeController', 'commandes']);
 Flight::route('GET /stock', ['BackOfficeController', 'stock']);
 Flight::route('GET /inventaire', ['BackOfficeController', 'stock']);
+Flight::route('GET /mouvements-stock', ['BackOfficeController', 'mouvementsStock']);
+Flight::route('POST /mouvements-stock/ajouter', ['BackOfficeController', 'ajouterMouvementStock']);
 Flight::route('GET /paie', ['BackOfficeController', 'paie']);
 Flight::route('GET /gestion-paie', ['BackOfficeController', 'paie']);
 

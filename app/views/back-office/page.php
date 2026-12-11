@@ -29,6 +29,8 @@ $canAdmin = $role === 'admin';
     .table-wrap{overflow-x:auto}
     .muted{color:#657386}
     .status{display:inline-block;padding:.2rem .55rem;border-radius:999px;background:#edf2f7}
+    label{display:block;margin:.9rem 0 .35rem;font-weight:600}
+    input,select{box-sizing:border-box;width:100%;max-width:34rem;padding:.65rem;border:1px solid #cbd3dd;border-radius:6px;font:inherit;background:#fff}
     .logout{margin-top:1.5rem;background:transparent;border:1px solid #9aa7b5;color:#fff;padding:.65rem;width:100%;border-radius:6px;cursor:pointer}
     @media(max-width:700px){.layout{grid-template-columns:1fr}aside{padding:1rem}main{padding:1rem}}
   </style>
@@ -45,6 +47,7 @@ $canAdmin = $role === 'admin';
       <?php endif; ?>
       <?php if ($canAdmin || $role === 'inventoriste'): ?>
         <a class="<?= $page === 'stock' ? 'active' : '' ?>" href="<?= $escape($baseUrl) ?>/stock">Stock</a>
+        <a class="<?= $page === 'mouvements-stock' ? 'active' : '' ?>" href="<?= $escape($baseUrl) ?>/mouvements-stock">Mouvements de stock</a>
       <?php endif; ?>
       <?php if ($canAdmin || $role === 'serveur'): ?>
         <a class="<?= $page === 'paie' ? 'active' : '' ?>" href="<?= $escape($baseUrl) ?>/paie">Gestion de la paie</a>
@@ -90,6 +93,59 @@ $canAdmin = $role === 'admin';
           <div class="table-wrap"><?php $listeCommandes = $commandes; include __DIR__ . '/partials/commandes-table.php'; ?></div>
         <?php endif; ?>
       </div>
+    <?php elseif ($page === 'mouvements-stock'): ?>
+      <?php if (empty($mouvementsDisponibles)): ?>
+        <div class="card">La table des mouvements de stock n’existe pas encore. Appliquez la migration 005 pour la créer.</div>
+      <?php else: ?>
+        <?php if (!empty($mouvementMessage)): ?><div class="card" role="status"><?= $escape($mouvementMessage) ?></div><?php endif; ?>
+        <section class="card">
+          <h2>Enregistrer un mouvement</h2>
+          <?php if (empty($produits)): ?>
+            <p class="muted">Ajoutez d’abord un produit au catalogue.</p>
+          <?php else: ?>
+            <form method="post" action="<?= $escape($baseUrl) ?>/mouvements-stock/ajouter">
+              <input type="hidden" name="csrf_token" value="<?= $escape(AuthController::csrfToken()) ?>">
+              <label for="produit-stock">Produit</label>
+              <select id="produit-stock" name="produit_id" required>
+                <option value="">Choisir un produit</option>
+                <?php foreach ($produits as $produit): ?>
+                  <option value="<?= (int)$produit['id'] ?>"><?= $escape($produit['nom']) ?> (stock : <?= (int)$produit['stock_actuel'] ?>)</option>
+                <?php endforeach; ?>
+              </select>
+              <label for="type-mouvement">Type</label>
+              <select id="type-mouvement" name="type" required>
+                <option value="entree">Entrée</option>
+                <option value="sortie">Sortie</option>
+              </select>
+              <label for="quantite-mouvement">Quantité</label>
+              <input id="quantite-mouvement" name="quantite" type="number" min="1" step="1" required>
+              <button class="logout" style="width:auto;background:#1769aa;border:0" type="submit">Enregistrer le mouvement</button>
+            </form>
+          <?php endif; ?>
+        </section>
+        <section class="card">
+          <h2>Historique des mouvements</h2>
+          <?php if (empty($mouvements)): ?>
+            <p class="muted">Aucun mouvement de stock pour le moment.</p>
+          <?php else: ?>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Date</th><th>Produit</th><th>Type</th><th>Quantité</th></tr></thead>
+                <tbody>
+                  <?php foreach ($mouvements as $mouvement): ?>
+                    <tr>
+                      <td><?= $escape($mouvement['date_mouvement']) ?></td>
+                      <td><?= $escape($mouvement['produit']) ?></td>
+                      <td><?= $mouvement['type'] === 'entree' ? 'Entrée' : ($mouvement['type'] === 'sortie' ? 'Sortie' : $escape($mouvement['type'])) ?></td>
+                      <td><?= (int)$mouvement['quantite'] ?></td>
+                    </tr>
+                  <?php endforeach; ?>
+                </tbody>
+              </table>
+            </div>
+          <?php endif; ?>
+        </section>
+      <?php endif; ?>
     <?php elseif ($page === 'stock'): ?>
       <div class="card">
         <table>
