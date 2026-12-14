@@ -105,6 +105,19 @@ class BackOfficeController
     redirectTo('/stock');
   }
 
+  public static function restoreProduit($id)
+  {
+    AuthorizationService::requireHtmlRole(['admin', 'inventoriste']);
+    $data = Flight::request()->data;
+    if (!AuthController::verifyCsrf($data->csrf_token ?? null)) {
+      http_response_code(403);
+      Flight::halt(403, 'Le formulaire a expiré. Rechargez la page puis réessayez.');
+    }
+
+    (new ProduitModel(Flight::db()))->restore((int)$id);
+    redirectTo('/corbeille');
+  }
+
   public static function mouvementsStock()
   {
     $pdo = Flight::db();

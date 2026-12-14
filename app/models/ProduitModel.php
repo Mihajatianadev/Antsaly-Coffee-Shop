@@ -199,6 +199,16 @@ class ProduitModel {
     return $statement->rowCount() > 0;
   }
 
+  public function restore($id) {
+    $statement = $this->pdo->prepare(
+      "UPDATE produit SET deleted_at = NULL
+       WHERE id = ? AND deleted_at IS NOT NULL"
+    );
+    $statement->execute([(int)$id]);
+
+    return $statement->rowCount() > 0;
+  }
+
   public function deleted() {
     return $this->pdo->query(
       'SELECT id, nom, prix, stock_actuel, deleted_at

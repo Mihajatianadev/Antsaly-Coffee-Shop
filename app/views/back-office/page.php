@@ -165,7 +165,10 @@ $canAdmin = $role === 'admin';
                     <td><?= (int)$produit['stock_actuel'] ?></td>
                     <td><?= $escape($produit['deleted_at']) ?></td>
                     <td>
-                      <button class="btn" type="button">Remettre</button>
+                      <form method="post" action="<?= $escape($baseUrl) ?>/produit/remettre/<?= (int)$produit['id'] ?>" style="display:inline">
+                        <input type="hidden" name="csrf_token" value="<?= $escape(AuthController::csrfToken()) ?>">
+                        <button class="btn" type="submit">Remettre</button>
+                      </form>
                       <button class="btn btn-danger" type="button">Supprimer définitivement</button>
                     </td>
                   </tr>

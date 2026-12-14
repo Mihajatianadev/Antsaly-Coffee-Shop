@@ -52,6 +52,7 @@ Flight::route('GET /stock', ['BackOfficeController', 'stock']);
 Flight::route('GET /inventaire', ['BackOfficeController', 'stock']);
 Flight::route('GET /corbeille', ['BackOfficeController', 'corbeille']);
 Flight::route('POST /produit/supprimer/@id', ['BackOfficeController', 'supprimerProduit']);
+Flight::route('POST /produit/remettre/@id', ['BackOfficeController', 'restoreProduit']);
 Flight::route('GET /mouvements-stock', ['BackOfficeController', 'mouvementsStock']);
 Flight::route('POST /mouvements-stock/ajouter', ['BackOfficeController', 'ajouterMouvementStock']);
 Flight::route('GET /paie', ['BackOfficeController', 'paie']);
