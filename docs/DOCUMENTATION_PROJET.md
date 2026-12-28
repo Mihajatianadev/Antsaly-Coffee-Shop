@@ -60,7 +60,7 @@ Le projet est écrit en **PHP 8.2** avec le micro-framework **FlightPHP** (versi
 
 ## 2. Contexte métier et règles de gestion
 
-Le cahier des charges (`Antsaly_Synthese_Projet (1).pdf`) définit les règles **RG001 à RG023**. Voici leur traduction, avec l'impact dans le code.
+Le cahier des charges (`cahier-des-charges.pdf`) définit les règles **RG001 à RG023**. Voici leur traduction, avec l'impact dans le code.
 
 ### 2.1 Rôles
 
@@ -163,8 +163,7 @@ Antsaly-Coffee-Shop/
 ├── .gitignore                  # fichiers ignorés par Git
 ├── .runway-config.json         # config de l'outil Runway (index public/, app app/)
 ├── .DS_Store                   # métadonnées macOS (sans rapport avec le code)
-├── Antsaly-Coffee-Shop.zip     # snapshot du code (sans vendor), redondant avec le dépôt
-├── Antsaly_Synthese_Projet (1).pdf  # cahier des charges / synthèse
+├── cahier-des-charges.pdf  # cahier des charges / synthèse
 ├── Flightphp-Avancement-20261208.md # fiche d'avancement pédagogique à rendre
 ├── README.md                   # mode d'emploi (installation, comptes démo, routes)
 ├── composer.json / composer.lock    # dépendances PHP

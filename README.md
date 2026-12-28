@@ -1,65 +1,43 @@
-# Mini squelette FlightPHP MVC – Validation AJAX (PHP + Bootstrap)
+# Antsaly Coffee Shop
 
-## Objectif
-- Formulaire d’inscription avec **validation AJAX** (endpoint JSON) + **soumission finale** (POST classique).
-- **Une seule source de vérité** des règles de validation côté serveur (`app/services/Validator.php`).
+Application web de gestion d'un coffee shop : site vitrine et espace du personnel. PHP, FlightPHP, SQLite.
 
-## Prérequis
-- PHP avec PDO SQLite
-- Apache (XAMPP/WAMP/MAMP) ou le serveur intégré de PHP
-- FlightPHP installé (recommandé via Composer)
+## Arborescence
 
-## Installation Flight (option Composer)
-1) Ouvrir un terminal dans le dossier du projet
-2) Installer les dépendances :
+```
+app/            code : controllers, models, repositories, services, views, routes.php
+database/       base SQLite, migrations et données de démonstration
+public/         point d'entrée (index.php), styles, scripts, images
+docs/           cahier des charges, documentation détaillée, fiche d'avancement
+```
+
+## Installation
+
+Prérequis : PHP 8.1 ou plus (`pdo_sqlite`, `mbstring`) et Composer.
+
 ```bash
 composer install
+php -S localhost:8000 -t public      # ou : bash deploy.sh
 ```
-> Si vous êtes offline, vous pouvez préparer le dossier `vendor/` une fois en ligne et le copier sur les PCs des étudiants.
 
-## Base de données SQLite
-La base locale est créée dans `database/app.sqlite` au premier lancement des scripts.
-Son emplacement peut être remplacé en définissant la variable d’environnement `DB_PATH`.
+Puis ouvrir `http://localhost:8000/`.
 
-Créer les tables du personnel et ajouter l’administrateur de démonstration :
+La base `database/app.sqlite` est fournie. Pour en créer une neuve, la supprimer puis :
+
 ```bash
 php database/migrate.php
 php database/seed.php
+php database/seed_produit.php
 ```
 
-La migration est enregistrée dans `schema_migrations` et peut être relancée sans
-réappliquer les migrations déjà exécutées. Le seed est également idempotent.
-Les comptes de démonstration sont `admin@example.test`, 
-`inventoriste@example.test` et `serveur@example.test`, tous avec le mot de passe
-`123` uniquement en développement local.
-Les inscriptions publiques reçoivent le rôle `serveur` et le statut `actif`.
+Avec XAMPP, placer le projet dans `htdocs/` et ouvrir `.../Antsaly-Coffee-Shop/public/` (`mod_rewrite` activé).
 
-Ouvrir la base depuis la racine du projet :
-```bash
-sqlite3 database/app.sqlite
-```
-Dans l’invite SQLite, utilisez `.tables` pour lister les tables et
-`.schema personnel` pour afficher le schéma de la table du personnel. Tapez `.quit`
-pour quitter.
+## Comptes de démonstration (développement local)
 
-## Inscription, connexion et gestion du personnel
-- `GET /register`, `POST /register` : inscription par email.
-- `GET /login`, `POST /login`, `POST /logout` : connexion et déconnexion.
-- Après connexion, chaque rôle est redirigé vers sa page autorisée :
-  `admin -> /dashboard`, `inventoriste -> /stock`, `serveur -> /paie`.
-- `GET /dashboard`, `/reservations` et `/commandes` : réservés aux administrateurs.
-- `GET /stock` : administrateurs et inventoristes.
-- `GET /paie` : administrateurs et serveurs.
-- Les autorisations sont vérifiées côté serveur sur chaque route. Les liens du menu
-  sont également filtrés selon le rôle connecté.
-- `GET /api/personnel` et `GET /api/personnel/@id` : lecture réservée aux admins.
-- `POST /api/personnel`, `PUT /api/personnel/@id`, `DELETE /api/personnel/@id` :
-  création, modification et suppression réservées aux admins. Les requêtes
-  d’écriture doivent inclure le `csrf_token` de la session.
+| E-mail | Mot de passe | Rôle | Page d'accueil |
+|---|---|---|---|
+| `admin@example.test` | `123` | admin | `/dashboard` |
+| `inventoriste@example.test` | `123` | inventoriste | `/stock` |
+| `serveur@example.test` | `123` | serveur | `/paie` |
 
-## Lancement (XAMPP)
-- Placez le projet dans `htdocs/` (ou équivalent).
-- Accès : `http://localhost/flight-mvc-validation-skeleton/public/register`
-
-## Notes pédagogiques
-- La sécurité reste côté serveur : `POST /register` revalide toujours les données.
+Toutes les fonctions prévues ne sont pas encore branchées : l'état détaillé est dans [docs/DOCUMENTATION_PROJET.md](docs/DOCUMENTATION_PROJET.md).
