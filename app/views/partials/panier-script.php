@@ -16,6 +16,9 @@ $jsCsrfToken = (string)($csrfToken ?? '');
     function setBadge(count) {
         document.querySelectorAll('[data-panier-count]').forEach(function (element) {
             element.textContent = count;
+            element.classList.remove('bump');
+            void element.offsetWidth;
+            element.classList.add('bump');
         });
     }
 
