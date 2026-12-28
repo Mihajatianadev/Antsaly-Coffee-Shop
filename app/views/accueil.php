@@ -16,7 +16,9 @@
   <svg class="scribble" viewBox="0 0 1200 120" aria-hidden="true"><path d="M0 90C160 20 250 130 390 70S620 20 700 80s220 40 500-50" fill="none" stroke="#C9421D" stroke-width="22" stroke-linecap="round"/></svg>
 </section>
 
-<main class="sheet" id="carte">
+<div class="band" aria-hidden="true"><div><span>Café</span><span>Boissons</span><span>Pâtisseries</span><span>Antsaly Coffee Shop</span><span>Café</span><span>Boissons</span><span>Pâtisseries</span><span>Antsaly Coffee Shop</span><span>Café</span><span>Boissons</span><span>Pâtisseries</span><span>Antsaly Coffee Shop</span><span>Café</span><span>Boissons</span><span>Pâtisseries</span><span>Antsaly Coffee Shop</span></div></div>
+
+<main class="sheet blanc" id="carte">
   <h2>La carte</h2>
   <form class="filters" action="<?= htmlspecialchars($filterAction) ?>" method="get">
     <label><span class="sr">Rechercher un produit</span>
